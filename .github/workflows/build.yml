@@ -52,6 +52,15 @@ jobs:
         df -h .
         exit 0
 
+    - name: Add swap file
+      run: |
+        sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+        sudo chmod 600 /swapfile
+        sudo mkswap /swapfile
+        sudo swapon /swapfile
+        free -h
+        df -h .
+
     - name: Setup environment
       run: |
         export DEBIAN_FRONTEND=noninteractive
@@ -97,7 +106,7 @@ jobs:
         (while true; do echo "$(date +%T) Building TWRP..."; free -h | sed -n 2p; sleep 60; done) &
         TIP_PID=$!
         set -o pipefail
-        m recoveryimage 2>&1 | tee build.log
+        m -j2 recoveryimage 2>&1 | tee build.log
         RC=$?
         kill $TIP_PID
         exit $RC
