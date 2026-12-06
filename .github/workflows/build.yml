@@ -36,16 +36,21 @@ jobs:
         create-symlink: true
         key: orangefox-avr
 
-    - name: Setup zram
+    - name: Setup zram (optional)
       run: |
-        sudo apt-get install -y linux-modules-extra-$(uname -r) zram-tools
+        set +e
+        sudo apt-get update
+        sudo apt-get install -y zram-tools
         sudo modprobe zram
-        sudo sed -i 's/^#PERCENT=50/PERCENT=90/' /etc/default/zramswap
-        sudo sed -i 's/^#PRIORITY=100/PRIORITY=1000/' /etc/default/zramswap
-        sudo systemctl restart zramswap
+        if [ -f /etc/default/zramswap ]; then
+          sudo sed -i 's/^#PERCENT=50/PERCENT=90/' /etc/default/zramswap
+          sudo sed -i 's/^#PRIORITY=100/PRIORITY=1000/' /etc/default/zramswap
+          sudo systemctl restart zramswap
+        fi
         zramctl
         free -h
         df -h .
+        exit 0
 
     - name: Setup environment
       run: |
