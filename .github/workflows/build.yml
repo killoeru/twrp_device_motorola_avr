@@ -13,6 +13,9 @@ on:
         type: boolean
         default: false
 
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,25 +55,19 @@ jobs:
         df -h .
         exit 0
 
-    - name: Add swap file
-      run: |
-        sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
-        sudo chmod 600 /swapfile
-        sudo mkswap /swapfile
-        sudo swapon /swapfile
-        free -h
-        df -h .
-
     - name: Setup environment
       run: |
         export DEBIAN_FRONTEND=noninteractive
         sudo apt-get update
         sudo apt-get install -y repo lz4 cpio binutils zip unzip
+        mkdir -p "$GITHUB_WORKSPACE/tmp" "$GITHUB_WORKSPACE/.ccache"
         git config --global user.name "${{ github.actor }}"
         git config --global user.email "${{ github.actor }}@users.noreply.github.com"
 
     - name: Sync source
       run: |
+        mkdir -p "$GITHUB_WORKSPACE/tmp"
+        export TMPDIR="$GITHUB_WORKSPACE/tmp"
         repo init -u https://gitlab.com/OrangeFox/Manifest.git -b ${{ github.event.inputs.FOX_MANIFEST_BRANCH }} --depth=1
         if [ "${{ github.event.inputs.USE_PINNED_MANIFEST }}" = true ]; then
           cp device-tree/manifest-pinned.xml .repo/manifests/avr-pinned.xml
@@ -96,6 +93,8 @@ jobs:
 
     - name: Build OrangeFox
       run: |
+        mkdir -p "$GITHUB_WORKSPACE/tmp"
+        export TMPDIR="$GITHUB_WORKSPACE/tmp"
         export FOX_BUILD_DEVICE=avr
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
