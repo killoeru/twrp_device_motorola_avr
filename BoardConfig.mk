@@ -117,9 +117,9 @@ TW_USE_FSCRYPT_POLICY := 2
 # Update these after every OTA (scripts/finalize-recovery.sh verifies them
 # against the values the workflow was given, and the ramdisk hook
 # system/bin/resyncapex.sh refuses to run KeyMint on a mismatch).
-AVR_OS_VERSION := 16
-AVR_OS_PATCH := 2026-06-01
-AVR_VENDOR_PATCH := 2026-06-01
+AVR_OS_VERSION := 17
+AVR_OS_PATCH := 2026-10-01
+AVR_VENDOR_PATCH := 2026-10-01
 PLATFORM_VERSION := $(AVR_OS_VERSION)
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := $(AVR_OS_PATCH)
