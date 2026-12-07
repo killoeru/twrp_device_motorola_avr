@@ -109,7 +109,8 @@ jobs:
         (while true; do echo "$(date +%T) Building TWRP..."; free -h | sed -n 2p; sleep 60; done) &
         TIP_PID=$!
         set -o pipefail
-        m -j2 recoveryimage 2>&1 | tee build.log
+        export NINJA_ARGS="-j1"
+        m -j1 recoveryimage 2>&1 | tee build.log
         RC=$?
         kill $TIP_PID
         exit $RC
